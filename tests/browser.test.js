@@ -221,3 +221,45 @@ test("shared copy: a first visit opens the demo year with no sign-in, saves only
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test("trial copy: a failed save says why: OneDrive down, a refusal, or no connection", async () => {
+  // Made-up OneDrive: the file loads, and each save answers as `answer` says.
+  let answer = "ok";
+  const context = await browser.newContext({ viewport: { width: 400, height: 900 }, serviceWorkers: "block" });
+  await context.addInitScript(() => {
+    localStorage.setItem("zk-tok", JSON.stringify({ access: "x", expires: Date.now() + 3600000 }));
+  });
+  await context.route((url) => url.href.startsWith("https://graph.microsoft.com"), (route) => {
+    if (route.request().method() !== "PUT") {
+      return route.fulfill({ contentType: "application/json",
+        body: JSON.stringify({ id: "1", eTag: "e1", "@microsoft.graph.downloadUrl": base + "/test-file.json" }) });
+    }
+    if (answer === "offline") return route.abort();
+    if (answer === "ok") {
+      return route.fulfill({ contentType: "application/json", body: JSON.stringify({ eTag: "e2" }) });
+    }
+    return route.fulfill({ status: answer, body: "" });
+  });
+  await context.route((url) => url.href === base + "/test-file.json",
+    (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(sampleData()) }));
+  await context.route((url) => !url.href.startsWith(base) && !url.href.startsWith("https://graph"),
+    (route) => route.abort());
+  const page = await context.newPage();
+  await page.goto(base + "/beta/");
+  await page.waitForFunction(() => document.getElementById("signin").hidden);
+  await page.click('.tabs button[data-tab="add"]');
+  await page.fill("#r-date", "2026-07-15");
+  await page.fill("#r-meter", "2000");
+  await page.fill("#r-odo", "26500");
+
+  const expected = [[503, /לא זמין כרגע, קוד 503/], [403, /סירב לשמור, קוד 403/], ["offline", /אין חיבור/],
+    ["ok", /^המדידה נשמרה/]];
+  for (const [value, message] of expected) {
+    answer = value;
+    await page.click('#f-reading button[type="submit"]');
+    await page.waitForFunction(() => document.getElementById("r-msg").textContent !== "");
+    assert.match(await page.textContent("#r-msg"), message, `message for ${value}`);
+    await page.evaluate(() => { document.getElementById("r-msg").textContent = ""; });
+  }
+  await context.close();
+});

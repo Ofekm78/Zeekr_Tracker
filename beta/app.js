@@ -65,7 +65,7 @@
    * ==================================================================== */
 
   /** Shown in Settings; bump together with the ?v= query in index.html. */
-  const APP_VERSION = "4.6";
+  const APP_VERSION = "4.7";
 
   /** Application (client) ID of the Microsoft Entra app registration. Public, not a secret. */
   const CLIENT_ID = "66f6788f-925a-471b-b98f-87d662b76db6";
@@ -2940,6 +2940,8 @@
       return (await requestToken({ grant_type: "refresh_token", refresh_token: token.refresh })).access;
     } catch (err) {
       if (err.auth) { storage.remove(STORE.token); return null; }
+      // No answer from the Microsoft sign-in server: treat it like any lost connection.
+      err.network = true;
       throw err;
     }
   }
@@ -3011,8 +3013,16 @@
     if (!accessToken) { requireSignIn(); throw authError(); }
     const headers = { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" };
     if (state.etag) headers["If-Match"] = state.etag;
-    const response = await fetch(FILE_URL + ":/content",
-      { method: "PUT", headers, body: JSON.stringify(serializeData(data), null, 1) });
+    let response;
+    try {
+      response = await fetch(FILE_URL + ":/content",
+        { method: "PUT", headers, body: JSON.stringify(serializeData(data), null, 1) });
+    } catch (err) {
+      // fetch rejects only when no answer arrived at all: offline, or the connection dropped.
+      const error = new Error("network");
+      error.network = true;
+      throw error;
+    }
     if (response.status === 412) {
       await loadFromOneDrive().catch(() => {});
       const error = new Error("conflict");
@@ -3020,29 +3030,48 @@
       throw error;
     }
     if (response.status === 401) { storage.remove(STORE.token); requireSignIn(); throw authError(); }
-    if (!response.ok) throw new Error("graph " + response.status);
+    if (!response.ok) {
+      const error = new Error("graph " + response.status);
+      error.status = response.status;
+      throw error;
+    }
     state.etag = (await response.json()).eTag || null;
   }
 
   /**
    * The only way data changes: copy the data, let `change` edit the copy,
    * save it to OneDrive, and only then show it. A failed save leaves the
-   * screen and the cache untouched.
+   * screen and the cache untouched. A display error after a good save is
+   * reported as such, so the user is not told the save failed when it did not.
    * @param {(draft: AppData) => void} change
    */
   async function mutate(change) {
     const draft = snapshot();
     change(draft);
     if (!IS_SHARE) await saveToOneDrive(draft); // the demo keeps changes in this browser only
-    applyData(draft);
-    render();
+    try {
+      applyData(draft);
+      render();
+    } catch (err) {
+      console.error(err);
+      const error = new Error("display");
+      error.savedButNotShown = true;
+      throw error;
+    }
   }
 
   /** Hebrew explanation for a failed save. */
   function describeSaveError(err) {
     if (err && err.conflict) return "הקובץ עודכן ממכשיר אחר. טענתי את הגרסה החדשה, נסה שוב.";
     if (err && err.auth) return "ההתחברות פגה. התחבר שוב ל‑OneDrive.";
-    return "השמירה נכשלה. בדוק את החיבור לאינטרנט ונסה שוב.";
+    if (err && err.savedButNotShown) return "הנתונים נשמרו, אבל הייתה תקלה בהצגה. רענן את הדף.";
+    if (err && err.network) return "אין חיבור ל‑OneDrive. בדוק את האינטרנט ונסה שוב.";
+    if (err && (err.status === 429 || err.status >= 500)) {
+      return "OneDrive לא זמין כרגע, קוד " + err.status + ". נסה שוב בעוד כמה דקות.";
+    }
+    if (err && err.status) return "OneDrive סירב לשמור, קוד " + err.status + ". שלח לי צילום של ההודעה.";
+    console.error(err);
+    return "השמירה נכשלה, " + String((err && err.message) || "סיבה לא ידועה") + ". נסה שוב.";
   }
 
   /**
