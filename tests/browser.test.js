@@ -252,7 +252,7 @@ test("trial copy: a failed save says why: OneDrive down, a refusal, or no connec
   await page.fill("#r-meter", "2000");
   await page.fill("#r-odo", "26500");
 
-  const expected = [[503, /לא זמין כרגע, קוד 503/], [403, /סירב לשמור, קוד 403/], ["offline", /אין חיבור/],
+  const expected = [[507, /האחסון ב‑OneDrive מלא/], [503, /לא זמין כרגע, קוד 503/], [403, /סירב לשמור, קוד 403/], ["offline", /אין חיבור/],
     ["ok", /^המדידה נשמרה/]];
   for (const [value, message] of expected) {
     answer = value;

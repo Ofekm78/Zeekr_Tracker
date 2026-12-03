@@ -65,7 +65,7 @@
    * ==================================================================== */
 
   /** Shown in Settings; bump together with the ?v= query in index.html. */
-  const APP_VERSION = "4.7";
+  const APP_VERSION = "4.8";
 
   /** Application (client) ID of the Microsoft Entra app registration. Public, not a secret. */
   const CLIENT_ID = "66f6788f-925a-471b-b98f-87d662b76db6";
@@ -3066,6 +3066,10 @@
     if (err && err.auth) return "ההתחברות פגה. התחבר שוב ל‑OneDrive.";
     if (err && err.savedButNotShown) return "הנתונים נשמרו, אבל הייתה תקלה בהצגה. רענן את הדף.";
     if (err && err.network) return "אין חיבור ל‑OneDrive. בדוק את האינטרנט ונסה שוב.";
+    // 507 Insufficient Storage: the user's OneDrive is full, so no file can be written.
+    if (err && err.status === 507) {
+      return "האחסון ב‑OneDrive מלא, ולכן אי אפשר לשמור. פנה מקום ב‑OneDrive ונסה שוב.";
+    }
     if (err && (err.status === 429 || err.status >= 500)) {
       return "OneDrive לא זמין כרגע, קוד " + err.status + ". נסה שוב בעוד כמה דקות.";
     }
