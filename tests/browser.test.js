@@ -48,7 +48,7 @@ function sampleData() {
  */
 const COPIES = [
   { name: "trial copy", url: "/beta/", dir: "beta", cacheKey: "zk-data-test", trial: true, current: true },
-  { name: "main copy", url: "/", dir: ".", cacheKey: "zk-data", trial: false },
+  { name: "main copy", url: "/", dir: ".", cacheKey: "zk-data", trial: false, current: true },
   { name: "shared copy", url: "/share/", dir: "share", cacheKey: "zk-data-share", trial: false, current: true,
     share: true },
 ];
