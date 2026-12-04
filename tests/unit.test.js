@@ -54,7 +54,7 @@ for (const copy of ["beta/app.js", "app.js", "share/app.js"]) {
       assert.equal(Z.normalizeReading({ date: "2026-01-01", meter: 1, soc: "80%" }).value.soc, 80);
     });
 
-    if (copy !== "app.js") test("settings: the weather city is kept when known, otherwise Beit Yehoshua", () => {
+    test("settings: the weather city is kept when known, otherwise Beit Yehoshua", () => {
       assert.equal(Z.normalizeData({ settings: { city: "haifa" } }).settings.city, "haifa");
       assert.equal(Z.normalizeData({ settings: { city: "atlantis" } }).settings.city, "beit-yehoshua");
       assert.equal(Z.normalizeData({}).settings.city, "beit-yehoshua");

@@ -171,7 +171,8 @@ test rules (see `tests/README.md`).
   after Ofek approves, and reports the new version to the version-tracking
   thread.
 - Every change goes to `beta/` first. It's copied to the root (the main page)
-  and to `share/` only after Ofek approves, together with its tests.
+  only after Ofek approves, together with its tests. `share/` is frozen: do
+  not change it until Ofek asks.
 - Versions count in tenths: a major number and one digit after the point. Each
   update adds one tenth (4.0, 4.1 … 4.9), and the update after x.9 moves to the
   next major number with .0 (4.9 is followed by 5.0, never 4.10). The beta

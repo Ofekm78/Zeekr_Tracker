@@ -36,8 +36,8 @@ The repository is public: no data files, readings or loan figures are committed.
    `?v=` keys in `beta/index.html`.
 2. Open a pull request; the tests must be green before it is merged.
 3. After Ofek approves the trial version, copy `app.js`, `styles.css` and
-   `index.html` to the root (keeping the main name in `index.html`), and
-   copy `app.js` and `styles.css` to `share/` as well.
+   `index.html` to the root (keeping the main name in `index.html`). The
+   shared copy in `share/` is frozen: it gets no updates until Ofek asks.
 4. Add the version and what changed to `CHANGELOG.md`.
 
 Sign-in uses a Microsoft Entra app registration for personal accounts with the

@@ -30,8 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" media="print" onload="this.media='all'"
         href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap">
-  <link rel="stylesheet" href="styles.css?v=3.20">
-  <script src="app.js?v=3.20" defer></script>
+  <link rel="stylesheet" href="styles.css?v=4.8">
+  <script src="app.js?v=4.8" defer></script>
 </head>
 <body>
 
@@ -63,8 +63,9 @@
   <header class="head">
     <img class="mark" src="icons/symbol-header.png?v=1" alt="" width="240" height="170">
     <div class="head-text">
-      <!-- The version comes from APP_VERSION in app.js, so it changes with every update. -->
-      <h1 lang="en">ZEEKR TRACKER <span class="head-version" id="head-version"></span></h1>
+      <!-- The version comes from APP_VERSION in app.js, so it changes with every update.
+           app.js adds TEST to the name on the trial copy. -->
+      <h1 lang="en"><span id="head-name">ZEEKR TRACKER</span> <span class="head-version" id="head-version"></span></h1>
       <span class="pill" id="status">טוען נתונים…</span>
     </div>
   </header>
@@ -78,7 +79,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
       </svg>סקירה</button>
-    <button role="tab" data-tab="loan" aria-selected="false">
+    <button role="tab" data-tab="loan" aria-selected="false" id="tab-loan">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="9"/>
         <path d="M15 9.5c0-1.4-1.3-2-3-2s-3 .8-3 2 1.3 1.8 3 2.3 3 1 3 2.4-1.3 2-3 2-3-.7-3-2M12 6v1.5M12 16.5V18"/>
@@ -146,11 +147,11 @@
       </div>
       <div class="kpi">
         <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 17l6-6 4 4 6-7"/>
+          <path d="M8 3 4 21M16 3l4 18M12 4v3M12 10v4M12 17v3"/>
         </svg></span>
-        <div class="lab">חיסכון מול בנזין</div>
-        <div class="num" id="k-save">–</div>
-        <div class="unit">₪ עד היום</div>
+        <div class="lab">ממוצע ק״מ בחודש</div>
+        <div class="num" id="k-kpm">–</div>
+        <div class="unit">ק״מ ל‑30 יום</div>
       </div>
     </div>
 
@@ -465,6 +466,16 @@
     </div>
 
     <div class="panel">
+      <h2>מזג אוויר</h2>
+      <p class="sub">הגרף של צריכה מול טמפרטורה משתמש בטמפרטורה הממוצעת בעיר שבחרת.</p>
+      <form id="f-city" novalidate>
+        <label class="full">עיר<select id="s-city"></select></label>
+        <button class="btn full" type="submit">שמור</button>
+        <p class="msg full" id="city-msg" role="status"></p>
+      </form>
+    </div>
+
+    <div class="panel">
       <h2>הנתונים שלך</h2>
       <p class="sub">הכול נשמר בקובץ אחד, <span class="file-name">zeekr-data.json</span>, בתיקיית האפליקציה ב‑OneDrive
         שלך. הדף עצמו לא שומר נתונים בשום שרת אחר.</p>
@@ -579,7 +590,7 @@
       <p class="msg" id="t-msg" role="status"></p>
     </div>
 
-    <p class="sub">גרסה <span id="app-version"></span> · <a id="other-version" href="beta/">לגרסת הניסוי</a></p>
+    <p class="sub">גרסה <span id="app-version"></span><span id="other-wrap"> · <a id="other-version" href="beta/">לגרסת הניסוי</a></span></p>
   </section>
 </div>
 
